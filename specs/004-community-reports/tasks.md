@@ -18,8 +18,8 @@
 
 **Purpose**: Estruturação de banco de dados e rotas base para relatos de infraestrutura
 
-- [ ] T001 Criar arquivo de migração da tabela `community_reports` em `database/migrations/2026_11_19_000001_create_community_reports_table.php` contendo `id`, `user_id` (FK users com cascade), `title` (varchar 100), `description` (text), `category` (varchar 20: `ods_03`, `ods_06`, `ods_09`, `ods_11`, `other`), `status` (varchar 20, default `aberto`), `votes_count` (unsigned int, default 0), timestamps e índices em `(status, category)` e `(user_id, status)`
-- [ ] T002 Executar a migração da tabela `community_reports` no PostgreSQL via `php artisan migrate`
+- [X] T001 Criar arquivo de migração da tabela `community_reports` em `database/migrations/2026_11_19_000001_create_community_reports_table.php` contendo `id`, `user_id` (FK users com cascade), `title` (varchar 100), `description` (text), `category` (varchar 20: `ods_03`, `ods_06`, `ods_09`, `ods_11`, `other`), `status` (varchar 20, default `aberto`), `votes_count` (unsigned int, default 0), timestamps e índices em `(status, category)` e `(user_id, status)`
+- [X] T002 Executar a migração da tabela `community_reports` no PostgreSQL via `php artisan migrate`
 
 ---
 
@@ -27,9 +27,9 @@
 
 **Purpose**: Entidades fundamentais e regras de autorização que bloqueiam a implementação das histórias
 
-- [ ] T003 [P] Criar o modelo Eloquent `CommunityReport` em `app/Models/CommunityReport.php` com propriedades `$fillable`, relacionamento `user()` (`belongsTo(User::class)`), relacionamento polimórfico `address()` (`morphOne(Address::class, 'addressable')`) e scopes de consulta por bairro e categoria
-- [ ] T004 [P] Criar a política de autorização `CommunityReportPolicy` em `app/Policies/CommunityReportPolicy.php` implementando regras para `viewAny`, `view`, `create`, `update`, `resolve` e `delete` (restringindo mutações exclusivamente ao autor do relato enquanto status for `aberto`)
-- [ ] T005 [P] Registrar a relação polimórfica e mapeamento da policy em `app/Providers/AppServiceProvider.php`
+- [X] T003 [P] Criar o modelo Eloquent `CommunityReport` em `app/Models/CommunityReport.php` com propriedades `$fillable`, relacionamento `user()` (`belongsTo(User::class)`), relacionamento polimórfico `address()` (`morphOne(Address::class, 'addressable')`) e scopes de consulta por bairro e categoria
+- [X] T004 [P] Criar a política de autorização `CommunityReportPolicy` em `app/Policies/CommunityReportPolicy.php` implementando regras para `viewAny`, `view`, `create`, `update`, `resolve` e `delete` (restringindo mutações exclusivamente ao autor do relato enquanto status for `aberto`)
+- [X] T005 [P] Registrar a relação polimórfica e mapeamento da policy em `app/Providers/AppServiceProvider.php`
 
 **Checkpoint**: Camada de modelo e infraestrutura de permissões pronta; desenvolvimento das histórias de usuário desbloqueado.
 
@@ -40,12 +40,12 @@
 **Goal**: Munícipe autenticado pode registrar formalmente um problema de infraestrutura urbana vinculado ao endereço polimórfico com validação via CEP.  
 **Independent Test**: Submeter `POST /api/reports` com payload válido autenticado e conferir persistência atômica nas tabelas `community_reports` e `addresses`, com status inicial `aberto`.
 
-- [ ] T006 [P] [US1] Criar o Form Request `StoreCommunityReportRequest` em `app/Http/Requests/StoreCommunityReportRequest.php` validando `title` (min:5, max:100), `description` (min:10, max:2000), `category` (`in:ods_03,ods_06,ods_09,ods_11,other`) e campos aninhados de `address` (`cep`, `logradouro`, `numero`, `complemento`, `bairro`, `cidade`, `uf`)
-- [ ] T007 [US1] Criar o serviço de domínio `CommunityReportService` em `app/Services/CommunityReportService.php` com método `createReport(User $user, array $data)` executando transação atômica (`DB::transaction`) para salvar relato e seu endereço polimórfico
-- [ ] T008 [US1] Criar o controller `CommunityReportController` em `app/Http/Controllers/CommunityReportController.php` implementando o método `store` que invoca `CommunityReportService` e retorna HTTP 201 com dados do relato
-- [ ] T009 [US1] Registrar a rota de criação `POST /api/reports` protegida por autenticação em `routes/api.php`
-- [ ] T010 [P] [US1] Implementar o componente de diálogo/modal de criação `CreateReportDialog.vue` em `resources/js/Pages/Reports/CreateReportDialog.vue` utilizando `shadcn-vue` (Dialog, Form, Input, Textarea, Select, Button) com busca automática OpenCEP e contador de caracteres
-- [ ] T011 [US1] Implementar o teste automatizado de Feature em `tests/Feature/CommunityReportCreationTest.php` validando criação bem-sucedida (HTTP 201), integridade do endereço na tabela `addresses`, bloqueio de usuários não autenticados (HTTP 401) e validações de campos obrigatórios (HTTP 422)
+- [X] T006 [P] [US1] Criar o Form Request `StoreCommunityReportRequest` em `app/Http/Requests/StoreCommunityReportRequest.php` validando `title` (min:5, max:100), `description` (min:10, max:2000), `category` (`in:ods_03,ods_06,ods_09,ods_11,other`) e campos aninhados de `address` (`cep`, `logradouro`, `numero`, `complemento`, `bairro`, `cidade`, `uf`)
+- [X] T007 [US1] Criar o serviço de domínio `CommunityReportService` em `app/Services/CommunityReportService.php` com método `createReport(User $user, array $data)` executando transação atômica (`DB::transaction`) para salvar relato e seu endereço polimórfico
+- [X] T008 [US1] Criar o controller `CommunityReportController` em `app/Http/Controllers/CommunityReportController.php` implementando o método `store` que invoca `CommunityReportService` e retorna HTTP 201 com dados do relato
+- [X] T009 [US1] Registrar a rota de criação `POST /api/reports` protegida por autenticação em `routes/api.php`
+- [X] T010 [P] [US1] Implementar o componente de diálogo/modal de criação `CreateReportDialog.vue` em `resources/js/Pages/Reports/CreateReportDialog.vue` utilizando `shadcn-vue` (Dialog, Form, Input, Textarea, Select, Button) com busca automática OpenCEP e contador de caracteres
+- [X] T011 [US1] Implementar o teste automatizado de Feature em `tests/Feature/CommunityReportCreationTest.php` validando criação bem-sucedida (HTTP 201), integridade do endereço na tabela `addresses`, bloqueio de usuários não autenticados (HTTP 401) e validações de campos obrigatórios (HTTP 422)
 
 **Checkpoint**: User Story 1 completamente funcional e testável de forma independente (MVP da funcionalidade).
 
@@ -56,12 +56,12 @@
 **Goal**: Qualquer cidadão ou visitante pode visualizar publicamente as demandas comunitárias com filtros reativos por bairro, categoria ODS e status.  
 **Independent Test**: Acessar `GET /api/reports` sem credenciais de autenticação, aplicar filtros por bairro e categoria e validar resposta paginada e badges informativos.
 
-- [ ] T012 [P] [US2] Implementar os métodos `index` e `neighborhoods` em `app/Http/Controllers/CommunityReportController.php` suportando paginação, ordenação cronológica decrescente e filtros por `neighborhood`, `category`, `status` e `search`
-- [ ] T013 [US2] Registrar as rotas públicas de leitura `GET /api/reports` e `GET /api/reports/neighborhoods` (sem middleware de autenticação) em `routes/api.php`
-- [ ] T014 [P] [US2] Criar o componente de card de demanda `ReportCard.vue` em `resources/js/Components/Reports/ReportCard.vue` com badge temático de ODS, badge de status, bairro, data formatada e contagem de votos
-- [ ] T015 [P] [US2] Criar o componente de barra de filtros `ReportFilters.vue` em `resources/js/Components/Reports/ReportFilters.vue` com seletor de bairros, tabs/pills de categorias ODS, select de status e input de busca textual
-- [ ] T016 [US2] Implementar a página principal de relatos `Index.vue` em `resources/js/Pages/Reports/Index.vue` integrando filtros reativos, grade paginada de cards, estado vazio amigável e botão de abertura do `CreateReportDialog`
-- [ ] T017 [US2] Implementar o teste automatizado de Feature em `tests/Feature/CommunityReportPublicListingTest.php` validando acesso público sem login, filtros por bairro e categoria ODS, busca por palavra-chave e formato de paginação
+- [X] T012 [P] [US2] Implementar os métodos `index` e `neighborhoods` em `app/Http/Controllers/CommunityReportController.php` suportando paginação, ordenação cronológica decrescente e filtros por `neighborhood`, `category`, `status` e `search`
+- [X] T013 [US2] Registrar as rotas públicas de leitura `GET /api/reports` e `GET /api/reports/neighborhoods` (sem middleware de autenticação) em `routes/api.php`
+- [X] T014 [P] [US2] Criar o componente de card de demanda `ReportCard.vue` em `resources/js/Components/Reports/ReportCard.vue` com badge temático de ODS, badge de status, bairro, data formatada e contagem de votos
+- [X] T015 [P] [US2] Criar o componente de barra de filtros `ReportFilters.vue` em `resources/js/Components/Reports/ReportFilters.vue` com seletor de bairros, tabs/pills de categorias ODS, select de status e input de busca textual
+- [X] T016 [US2] Implementar a página principal de relatos `Index.vue` em `resources/js/Pages/Reports/Index.vue` integrando filtros reativos, grade paginada de cards, estado vazio amigável e botão de abertura do `CreateReportDialog`
+- [X] T017 [US2] Implementar o teste automatizado de Feature em `tests/Feature/CommunityReportPublicListingTest.php` validando acesso público sem login, filtros por bairro e categoria ODS, busca por palavra-chave e formato de paginação
 
 **Checkpoint**: User Stories 1 e 2 operacionais, permitindo cadastrar e navegar publicamente pelas demandas dos bairros.
 
@@ -72,10 +72,10 @@
 **Goal**: Munícipes ou visitantes podem abrir os detalhes completos de uma ocorrência sem barreira de login para entender o contexto do problema.  
 **Independent Test**: Acessar `GET /api/reports/{id}` e validar retorno de todos os dados do relato, nome do autor, categoria ODS e endereço completo.
 
-- [ ] T018 [US3] Implementar o método `show` em `app/Http/Controllers/CommunityReportController.php` carregando o relato com autor (`user:id,name`) e endereço polimórfico (`address`)
-- [ ] T019 [US3] Registrar a rota pública de detalhes `GET /api/reports/{id}` em `routes/api.php`
-- [ ] T020 [P] [US3] Criar o componente de visualização detalhada `Show.vue` em `resources/js/Pages/Reports/Show.vue` (ou dialog modal de detalhes) exibindo título, descrição completa, identificação da ODS, endereço com ponto de referência e status
-- [ ] T021 [US3] Implementar o teste automatizado de Feature em `tests/Feature/CommunityReportShowTest.php` validando visualização pública (HTTP 200) e tratamento de relato inexistente (HTTP 404)
+- [X] T018 [US3] Implementar o método `show` em `app/Http/Controllers/CommunityReportController.php` carregando o relato com autor (`user:id,name`) e endereço polimórfico (`address`)
+- [X] T019 [US3] Registrar a rota pública de detalhes `GET /api/reports/{id}` em `routes/api.php`
+- [X] T020 [P] [US3] Criar o componente de visualização detalhada `Show.vue` em `resources/js/Pages/Reports/Show.vue` (ou dialog modal de detalhes) exibindo título, descrição completa, identificação da ODS, endereço com ponto de referência e status
+- [X] T021 [US3] Implementar o teste automatizado de Feature em `tests/Feature/CommunityReportShowTest.php` validando visualização pública (HTTP 200) e tratamento de relato inexistente (HTTP 404)
 
 **Checkpoint**: Visualização detalhada de ocorrências validada e integrada à listagem.
 
@@ -86,11 +86,11 @@
 **Goal**: O munícipe autor pode gerenciar suas próprias ocorrências cadastradas, alterando dados enquanto aberto, marcando como resolvido quando o problema for sanado ou cancelando.  
 **Independent Test**: Como autor, acionar `PUT /api/reports/{id}`, `PATCH /api/reports/{id}/resolve` e `DELETE /api/reports/{id}`; como usuário terceiro, validar que as mesmas rotas retornam HTTP 403 Forbidden.
 
-- [ ] T022 [P] [US4] Criar o Form Request `UpdateCommunityReportRequest` em `app/Http/Requests/UpdateCommunityReportRequest.php` validando atualização de título, descrição e categoria
-- [ ] T023 [US4] Implementar métodos `myReports`, `update`, `resolve` e `destroy` em `app/Http/Controllers/CommunityReportController.php` utilizando autorização via `CommunityReportPolicy` (`$this->authorize`)
-- [ ] T024 [US4] Registrar as rotas de gerenciamento `GET /api/reports/my-reports`, `PUT /api/reports/{id}`, `PATCH /api/reports/{id}/resolve` e `DELETE /api/reports/{id}` protegidas por autenticação em `routes/api.php`
-- [ ] T025 [P] [US4] Criar a página de gestão `MyReports.vue` em `resources/js/Pages/Reports/MyReports.vue` listando as ocorrências do autor com botões de ação ("Editar", "Marcar como Resolvido", "Cancelar") e badges de status
-- [ ] T026 [US4] Implementar o teste automatizado de Feature em `tests/Feature/CommunityReportManagementTest.php` cobrindo listagem das próprias demandas, edição por autor, bloqueio de terceiros com HTTP 403, transição para status `resolvido` e impedimento de edição em relatos já resolvidos
+- [X] T022 [P] [US4] Criar o Form Request `UpdateCommunityReportRequest` em `app/Http/Requests/UpdateCommunityReportRequest.php` validando atualização de título, descrição e categoria
+- [X] T023 [US4] Implementar métodos `myReports`, `update`, `resolve` e `destroy` em `app/Http/Controllers/CommunityReportController.php` utilizando autorização via `CommunityReportPolicy` (`$this->authorize`)
+- [X] T024 [US4] Registrar as rotas de gerenciamento `GET /api/reports/my-reports`, `PUT /api/reports/{id}`, `PATCH /api/reports/{id}/resolve` e `DELETE /api/reports/{id}` protegidas por autenticação em `routes/api.php`
+- [X] T025 [P] [US4] Criar a página de gestão `MyReports.vue` em `resources/js/Pages/Reports/MyReports.vue` listando as ocorrências do autor com botões de ação ("Editar", "Marcar como Resolvido", "Cancelar") e badges de status
+- [X] T026 [US4] Implementar o teste automatizado de Feature em `tests/Feature/CommunityReportManagementTest.php` cobrindo listagem das próprias demandas, edição por autor, bloqueio de terceiros com HTTP 403, transição para status `resolvido` e impedimento de edição em relatos já resolvidos
 
 **Checkpoint**: Ciclo de vida completo do relato comunitário autogerido finalizado e protegido.
 
@@ -100,10 +100,10 @@
 
 **Purpose**: Integração visual de navegação, validação de build e garantia de não-regressão
 
-- [ ] T027 [P] Atualizar a barra de navegação global em `resources/js/Components/Navbar.vue` adicionando o link de acesso rápido para "Relatos do Bairro" (`/reports`)
-- [ ] T028 Executar a compilação de produção dos assets frontend via `npm run build` e validar ausência de erros de build ou tipos
-- [ ] T029 Executar a suíte completa de testes automatizados do PHPUnit via `vendor/bin/phpunit` garantindo 100% de sucesso e zero regressões
-- [ ] T030 Executar os cenários de validação manual do guia `specs/004-community-reports/quickstart.md` contra os servidores de desenvolvimento
+- [X] T027 [P] Atualizar a barra de navegação global em `resources/js/Components/Navbar.vue` adicionando o link de acesso rápido para "Relatos do Bairro" (`/reports`)
+- [X] T028 Executar a compilação de produção dos assets frontend via `npm run build` e validar ausência de erros de build ou tipos
+- [X] T029 Executar a suíte completa de testes automatizados do PHPUnit via `vendor/bin/phpunit` garantindo 100% de sucesso e zero regressões
+- [X] T030 Executar os cenários de validação manual do guia `specs/004-community-reports/quickstart.md` contra os servidores de desenvolvimento
 
 ---
 

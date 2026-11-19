@@ -36,6 +36,7 @@ const mobileMenuOpen = ref(false);
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-muted-foreground">
         <a href="#hero" class="hover:text-primary transition-colors">Início</a>
+        <a href="#relatos-comunitarios" class="hover:text-primary transition-colors font-semibold text-primary">Relatos do Bairro</a>
         <a href="#denuncias" class="hover:text-primary transition-colors flex items-center gap-1.5">
           <span class="relative flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
@@ -110,6 +111,7 @@ const mobileMenuOpen = ref(false);
     <div v-if="mobileMenuOpen" class="md:hidden border-b border-border bg-background/95 backdrop-blur-md px-4 py-4 space-y-4">
       <nav class="flex flex-col space-y-3 text-sm font-medium">
         <a href="#hero" @click="mobileMenuOpen = false" class="py-1 hover:text-primary">Início</a>
+        <a href="#relatos-comunitarios" @click="mobileMenuOpen = false" class="py-1 hover:text-primary font-semibold text-primary">Relatos do Bairro</a>
         <a href="#denuncias" @click="mobileMenuOpen = false" class="py-1 hover:text-primary">Denúncias em Alta</a>
         <a href="#reportar" @click="mobileMenuOpen = false" class="py-1 hover:text-primary">Fazer Denúncia</a>
         <a href="#sobre" @click="mobileMenuOpen = false" class="py-1 hover:text-primary">Sobre o Projeto</a>
