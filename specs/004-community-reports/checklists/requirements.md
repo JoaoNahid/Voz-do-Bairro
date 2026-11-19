@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [x] No [NEEDS CLARIFICATION] markers remain (todos os 2 pontos foram esclarecidos e consolidados)
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -34,4 +34,6 @@
 - Esclarecimentos consolidados na sessão de 2026-11-19:
   - FR-009: Munícipe pode relatar ocorrências em qualquer bairro atendido de Pouso Alegre.
   - FR-010: MVP v1 focado em dados textuais, categoria ODS e endereço polimórfico; upload de fotos postergado para iteração seguinte.
-- Especificação pronta e aprovada para a fase de planejamento (`/speckit-plan`).
+  - FR-011: Rotas de listagem e detalhes são públicas (acesso livre sem login); rotas de escrita e gestão exigem autenticação.
+  - FR-008: Ciclo de vida e transição para "resolvido" ou "cancelado" restritos exclusivamente ao munícipe autor.
+- Especificação 100% pronta e aprovada para a fase de planejamento (`/speckit-plan`).
