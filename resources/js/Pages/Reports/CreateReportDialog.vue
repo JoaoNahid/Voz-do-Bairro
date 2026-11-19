@@ -20,6 +20,7 @@ import {
   AlertCircle,
   FileText,
   Send,
+  LogIn,
 } from 'lucide-vue-next';
 
 const props = withDefaults(
@@ -36,6 +37,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: 'update:open', val: boolean): void;
   (e: 'created', report: any): void;
+  (e: 'require-auth', tab: 'login' | 'register'): void;
 }>();
 
 const { toast } = useToast();
@@ -75,6 +77,14 @@ const categories = [
   { id: 'other', label: 'Outros Problemas Urbanos', desc: 'Demandas gerais de zeladoria', color: 'bg-slate-50 text-slate-700 border-slate-200' },
 ];
 
+function formatCep(value: string) {
+  const digits = value.replace(/\D/g, '').slice(0, 8);
+  if (digits.length > 5) {
+    return `${digits.slice(0, 5)}-${digits.slice(5)}`;
+  }
+  return digits;
+}
+
 async function handleSearchCep() {
   const cleanCep = cep.value.replace(/\D/g, '');
   if (cleanCep.length !== 8) {
@@ -108,11 +118,13 @@ async function handleSearchCep() {
   }
 }
 
-function handleCepInput(e: Event) {
-  const input = e.target as HTMLInputElement;
-  const raw = input.value.replace(/\D/g, '').slice(0, 8);
-  cep.value = raw;
-  if (raw.length === 8) {
+function onCepInput(e: Event) {
+  const target = e.target as HTMLInputElement;
+  const raw = target.value;
+  cep.value = formatCep(raw);
+
+  const cleanDigits = raw.replace(/\D/g, '');
+  if (cleanDigits.length === 8 && !isLoadingCep.value) {
     handleSearchCep();
   }
 }
@@ -174,10 +186,11 @@ async function handleSubmit() {
 
     if (res.status === 401) {
       toast({
-        title: 'Sessão Expirada',
-        description: 'Faça login novamente para registrar seu relato.',
+        title: 'Login Necessário',
+        description: 'Você precisa estar conectado como morador para publicar relatos. Seus dados foram preservados.',
         variant: 'destructive',
       });
+      emit('require-auth', 'login');
       return;
     }
 
@@ -301,13 +314,13 @@ function resetForm() {
             <span class="text-[11px] text-slate-500">Pouso Alegre - MG</span>
           </div>
 
-          <!-- CEP Lookup -->
+          <!-- CEP Lookup with smooth mask -->
           <div class="flex gap-2 items-start">
             <div class="flex-1 space-y-1">
               <Input
-                :value="cep"
-                @input="handleCepInput"
-                placeholder="CEP (ex.: 37550000)"
+                :model-value="cep"
+                @input="onCepInput"
+                placeholder="00000-000"
                 maxlength="9"
               />
               <p v-if="cepError" class="text-[11px] text-rose-500">{{ cepError }}</p>

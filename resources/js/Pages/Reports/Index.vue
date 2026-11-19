@@ -244,6 +244,7 @@ onMounted(() => {
       :open="isCreateDialogOpen"
       @update:open="isCreateDialogOpen = $event"
       @created="handleCreated"
+      @require-auth="emit('require-auth', $event)"
     />
 
     <ShowReportDialog
