@@ -1,0 +1,421 @@
+openapi: 3.0.3
+info:
+  title: Voz do Bairro - Community Reports API
+  version: 1.0.0
+  description: Endpoints para criação, listagem pública, visualização e gestão de relatos de infraestrutura urbana comunitária (RF03).
+
+paths:
+  /api/reports:
+    get:
+      summary: Listagem pública paginada de relatos
+      description: Retorna os relatos comunitários com filtros por bairro, categoria ODS, status e busca textual. Acesso público e irrestrito.
+      parameters:
+        - name: neighborhood
+          in: query
+          description: Nome do bairro para filtragem
+          required: false
+          schema:
+            type: string
+            example: "Recanto dos Fernandes"
+        - name: category
+          in: query
+          description: Código ODS da categoria
+          required: false
+          schema:
+            type: string
+            enum: [ods_03, ods_06, ods_09, ods_11, other]
+        - name: status
+          in: query
+          description: Status da demanda
+          required: false
+          schema:
+            type: string
+            enum: [aberto, resolvido, cancelado]
+            default: aberto
+        - name: search
+          in: query
+          description: Termo para busca em título ou descrição
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          description: Número da página
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          description: Itens por página
+          schema:
+            type: integer
+            default: 15
+      responses:
+        '200':
+          description: Lista paginada de relatos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReportList'
+
+    post:
+      summary: Criação de novo relato
+      description: Permite que um munícipe autenticado registre uma nova demanda com endereço polimórfico.
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReportRequest'
+      responses:
+        '201':
+          description: Relato criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportDetailResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/reports/neighborhoods:
+    get:
+      summary: Lista de bairros com demandas cadastradas
+      description: Retorna relação de bairros para popular dinamicamente os seletores de filtro da interface.
+      responses:
+        '200':
+          description: Lista de nomes de bairros
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: string
+                      example: "Recanto dos Fernandes"
+
+  /api/reports/my-reports:
+    get:
+      summary: Listagem das próprias demandas do munícipe
+      description: Retorna os relatos criados pelo usuário autenticado, com status e opções de gestão.
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+      responses:
+        '200':
+          description: Lista paginada das demandas do autor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReportList'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+
+  /api/reports/{id}:
+    get:
+      summary: Detalhes públicos de um relato
+      description: Retorna informações completas de um relato e seu endereço polimórfico associado. Acesso público.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detalhes do relato
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportDetailResponse'
+        '404':
+          description: Relato não encontrado
+
+    put:
+      summary: Edição de dados do relato pelo autor
+      description: Permite que o autor edite título, descrição e categoria enquanto o status for 'aberto'.
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateReportRequest'
+      responses:
+        '200':
+          description: Relato atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportDetailResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+    delete:
+      summary: Cancelamento de relato pelo autor
+      description: Permite que o autor cancele sua ocorrência enquanto estiver aberta.
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Relato cancelado com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Relato cancelado com sucesso."
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+  /api/reports/{id}/resolve:
+    patch:
+      summary: Marcação de relato como resolvido pelo autor
+      description: Permite que o munícipe autor sinalize que a demanda de infraestrutura foi sanada.
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Relato marcado como resolvido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportDetailResponse'
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
+        '403':
+          $ref: '#/components/responses/ForbiddenError'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+    CookieAuth:
+      type: apiKey
+      in: cookie
+      name: voz_do_bairro_session
+
+  responses:
+    UnauthorizedError:
+      description: Não autenticado
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: "Unauthenticated."
+    ForbiddenError:
+      description: Acesso negado (apenas o autor possui permissão para esta ação)
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: "Esta ação não é autorizada para o seu usuário."
+    ValidationError:
+      description: Erro de validação de dados
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: "Os dados fornecidos são inválidos."
+              errors:
+                type: object
+                additionalProperties:
+                  type: array
+                  items:
+                    type: string
+
+  schemas:
+    AddressDTO:
+      type: object
+      required:
+        - cep
+        - logradouro
+        - numero
+        - bairro
+        - cidade
+        - uf
+      properties:
+        cep:
+          type: string
+          example: "37550000"
+        logradouro:
+          type: string
+          example: "Rua das Flores"
+        numero:
+          type: string
+          example: "123"
+        complemento:
+          type: string
+          nullable: true
+          example: "Próximo à praça"
+        bairro:
+          type: string
+          example: "Recanto dos Fernandes"
+        cidade:
+          type: string
+          example: "Pouso Alegre"
+        uf:
+          type: string
+          example: "MG"
+
+    ReportListItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: "Buraco perigoso na via principal"
+        description:
+          type: string
+          example: "Buraco de grande proporção dificultando o tráfego de ônibus e veículos leves."
+        category:
+          type: string
+          enum: [ods_03, ods_06, ods_09, ods_11, other]
+          example: "ods_09"
+        status:
+          type: string
+          enum: [aberto, resolvido, cancelado]
+          example: "aberto"
+        votes_count:
+          type: integer
+          example: 0
+        author_name:
+          type: string
+          example: "João Silva"
+        bairro:
+          type: string
+          example: "Recanto dos Fernandes"
+        cidade:
+          type: string
+          example: "Pouso Alegre"
+        created_at:
+          type: string
+          format: date-time
+        address:
+          $ref: '#/components/schemas/AddressDTO'
+
+    PaginatedReportList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportListItem'
+        current_page:
+          type: integer
+          example: 1
+        last_page:
+          type: integer
+          example: 5
+        per_page:
+          type: integer
+          example: 15
+        total:
+          type: integer
+          example: 68
+
+    CreateReportRequest:
+      type: object
+      required:
+        - title
+        - description
+        - category
+        - address
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 100
+          example: "Vazamento contínuo de água limpa"
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+          example: "Cano quebrado na calçada vertendo grande quantidade de água potável dia e noite."
+        category:
+          type: string
+          enum: [ods_03, ods_06, ods_09, ods_11, other]
+          example: "ods_06"
+        address:
+          $ref: '#/components/schemas/AddressDTO'
+
+    UpdateReportRequest:
+      type: object
+      required:
+        - title
+        - description
+        - category
+      properties:
+        title:
+          type: string
+          minLength: 5
+          maxLength: 100
+        description:
+          type: string
+          minLength: 10
+          maxLength: 2000
+        category:
+          type: string
+          enum: [ods_03, ods_06, ods_09, ods_11, other]
+        address:
+          $ref: '#/components/schemas/AddressDTO'
+
+    ReportDetailResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ReportListItem'
