@@ -11,6 +11,7 @@ import AuthDialog from '@/components/presentation/AuthDialog.vue';
 import ProfileDialog from '@/components/presentation/ProfileDialog.vue';
 import VoteConfirmDialog from '@/components/presentation/VoteConfirmDialog.vue';
 import FullReportDialog from '@/components/presentation/FullReportDialog.vue';
+import ReportsIndex from '@/Pages/Reports/Index.vue';
 import { Toaster, useToast } from '@/components/ui/toast';
 
 const sessionStore = useSessionStore();
@@ -184,6 +185,11 @@ function handleFullReportSubmit(newReport: Report) {
         :is-authenticated="isAuthenticated"
         @vote="handleVote"
       />
+
+      <!-- Live Community Reports (Spec 004) -->
+      <section id="relatos-comunitarios" class="border-t border-slate-200">
+        <ReportsIndex @require-auth="handleOpenLogin" />
+      </section>
 
       <!-- Quick Report Section (US3) -->
       <QuickReportSection

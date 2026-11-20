@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CepController;
+use App\Http\Controllers\CommunityReportController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,4 +23,18 @@ Route::prefix('profile')->group(function () {
     Route::put('/', [ProfileController::class, 'updateProfile']);
     Route::put('/password', [ProfileController::class, 'updatePassword']);
     Route::delete('/account', [ProfileController::class, 'deleteAccount']);
+});
+
+// Public Community Reports routes (read-only)
+Route::get('/reports', [CommunityReportController::class, 'index']);
+Route::get('/reports/neighborhoods', [CommunityReportController::class, 'neighborhoods']);
+Route::get('/reports/{id}', [CommunityReportController::class, 'show'])->whereNumber('id');
+
+// Authenticated Community Reports routes (mutations and user management)
+Route::middleware('auth')->group(function () {
+    Route::post('/reports', [CommunityReportController::class, 'store']);
+    Route::get('/reports/my-reports', [CommunityReportController::class, 'myReports']);
+    Route::put('/reports/{id}', [CommunityReportController::class, 'update'])->whereNumber('id');
+    Route::patch('/reports/{id}/resolve', [CommunityReportController::class, 'resolve'])->whereNumber('id');
+    Route::delete('/reports/{id}', [CommunityReportController::class, 'destroy'])->whereNumber('id');
 });

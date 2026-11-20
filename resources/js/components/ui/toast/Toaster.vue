@@ -6,7 +6,7 @@ const { toasts, dismiss } = useToast();
 </script>
 
 <template>
-  <div class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none p-4">
+  <div class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-md w-full pointer-events-none p-4">
     <TransitionGroup
       enter-active-class="transition duration-300 ease-out"
       enter-from-class="transform translate-y-3 opacity-0 scale-95"

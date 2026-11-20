@@ -36,6 +36,7 @@ const mobileMenuOpen = ref(false);
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-muted-foreground">
         <a href="#hero" class="hover:text-primary transition-colors">Início</a>
+        <a href="#relatos-comunitarios" class="hover:text-primary transition-colors font-semibold text-primary">Relatos do Bairro</a>
         <a href="#denuncias" class="hover:text-primary transition-colors flex items-center gap-1.5">
           <span class="relative flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
@@ -49,20 +50,27 @@ const mobileMenuOpen = ref(false);
 
       <!-- Auth State & Simulation Controls -->
       <div class="hidden sm:flex items-center gap-3">
-        <!-- Interactive Simulated Mode Switcher -->
+        <!-- Interactive Mode Indicator -->
         <button
-          @click="toggleAuth"
+          v-if="!isAuthenticated"
+          @click="emit('open-auth', 'login')"
           type="button"
           class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-muted/60 text-xs font-semibold hover:bg-muted transition-all cursor-pointer"
-          title="Clique para alternar entre o modo Visitante e Morador Autenticado (Demonstração)"
+          title="Clique para entrar como morador"
         >
-          <span class="h-2 w-2 rounded-full" :class="isAuthenticated ? 'bg-emerald-500 shadow-sm shadow-emerald-500/50' : 'bg-slate-400'"></span>
+          <span class="h-2 w-2 rounded-full bg-slate-400"></span>
           <span>Modo:</span>
-          <span :class="isAuthenticated ? 'text-emerald-700 dark:text-emerald-400 font-bold' : 'text-muted-foreground'">
-            {{ isAuthenticated ? 'Morador Conectado' : 'Visitante' }}
-          </span>
-          <span class="text-[10px] text-muted-foreground underline ml-1">alternar</span>
+          <span class="text-muted-foreground">Visitante</span>
+          <span class="text-[10px] text-primary font-bold underline ml-1">conectar</span>
         </button>
+        <div
+          v-else
+          class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-950/30 text-xs font-semibold"
+        >
+          <span class="h-2 w-2 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50"></span>
+          <span>Modo:</span>
+          <span class="text-emerald-700 dark:text-emerald-400 font-bold">Morador Conectado</span>
+        </div>
 
         <!-- Auth Action Buttons -->
         <template v-if="isAuthenticated">
@@ -110,6 +118,7 @@ const mobileMenuOpen = ref(false);
     <div v-if="mobileMenuOpen" class="md:hidden border-b border-border bg-background/95 backdrop-blur-md px-4 py-4 space-y-4">
       <nav class="flex flex-col space-y-3 text-sm font-medium">
         <a href="#hero" @click="mobileMenuOpen = false" class="py-1 hover:text-primary">Início</a>
+        <a href="#relatos-comunitarios" @click="mobileMenuOpen = false" class="py-1 hover:text-primary font-semibold text-primary">Relatos do Bairro</a>
         <a href="#denuncias" @click="mobileMenuOpen = false" class="py-1 hover:text-primary">Denúncias em Alta</a>
         <a href="#reportar" @click="mobileMenuOpen = false" class="py-1 hover:text-primary">Fazer Denúncia</a>
         <a href="#sobre" @click="mobileMenuOpen = false" class="py-1 hover:text-primary">Sobre o Projeto</a>
@@ -117,15 +126,16 @@ const mobileMenuOpen = ref(false);
 
       <div class="pt-3 border-t border-border flex flex-col gap-3">
         <button
-          @click="toggleAuth"
+          v-if="!isAuthenticated"
+          @click="emit('open-auth', 'login'); mobileMenuOpen = false"
           type="button"
           class="flex items-center justify-between px-3 py-2 rounded-lg border border-border bg-muted/60 text-xs font-semibold"
         >
           <span class="flex items-center gap-2">
-            <span class="h-2 w-2 rounded-full" :class="isAuthenticated ? 'bg-emerald-500' : 'bg-slate-400'"></span>
-            Status: {{ isAuthenticated ? 'Morador Conectado' : 'Visitante' }}
+            <span class="h-2 w-2 rounded-full bg-slate-400"></span>
+            Status: Visitante
           </span>
-          <span class="text-primary font-bold text-xs underline">Toque para alternar</span>
+          <span class="text-primary font-bold text-xs underline">Conectar Morador</span>
         </button>
 
         <div v-if="isAuthenticated" class="flex items-center justify-between">
