@@ -1,4 +1,4 @@
-# Specification Quality Checklist: RF04 - Votação Comunitária
+# Specification Quality Checklist: RF04 - Votação Comunitária (Apoio, Contestação e Histórico)
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-11-20
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Especificação pronta e consistente com a Constituição do Projeto e com o escopo do RF04 definido no README.
-- Próximos passos recomendados: `/speckit-plan` seguido por `/speckit-tasks`.
+- Especificação atualizada com suporte a voto favorável, desfavorável, alternância com recálculo atômico, cancelamento de voto e tabela relacional de histórico e auditoria.
+- Pronta para a fase de clarificação e refinamento.

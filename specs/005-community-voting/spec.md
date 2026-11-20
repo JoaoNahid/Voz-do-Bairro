@@ -1,115 +1,151 @@
-# Feature Specification: RF04 - Votação Comunitária de Relatos
+# Feature Specification: RF04 - Votação Comunitária de Relatos (Apoio, Contestação e Histórico)
 
 **Feature Branch**: `feature/005-community-voting`
 
 **Created**: 2026-11-20
 
-**Status**: Ready for Planning
+**Status**: Draft
 
-**Input**: User description: "RF04: Votação Comunitária: Usuários podem votar em relatórios criados por outros vizinhos para expressar concordância e prioridade."
+**Input**: User description: "RF04: Votação Comunitária: Usuários podem votar em relatórios criados por outros vizinhos para expressar concordância e prioridade. O sistema deve suportar votos favoráveis (apoio) e desfavoráveis (contestação), com alternância de voto (ao mudar de favorável para desfavorável, desconta do favorável e soma no desfavorável), remoção/cancelamento de voto e histórico completo de votações para auditoria via tabela relacional."
 
 ## User Scenarios & Testing *(mandatory)*
 
-### User Story 1 - Apoiar um Relato Comunitário (Priority: P1)
+### User Story 1 - Votar Favorável em um Relato Comunitário (Priority: P1)
 
-Como munícipe autenticado, desejo votar em um relato de problema de infraestrutura registrado por outro vizinho no meu bairro, para que eu possa manifestar concordância, demonstrar que o problema também me afeta e aumentar a relevância da demanda perante a comunidade e o poder público.
+Como munícipe autenticado, desejo votar como "Favorável" (apoiar) em um relato criado por outro vizinho no meu bairro, expressando concordância com a demanda para aumentar sua prioridade e relevância pública.
 
-**Why this priority**: É o cerne do RF04 e da participação cidadã na plataforma. Sem o mecanismo de apoio/voto, os relatos permanecem como manifestações individuais sem termômetro de priorização coletiva.
+**Why this priority**: É a forma primordial de validação coletiva de um problema urbano, sinalizando ao poder público quais demandas afetam positivamente a comunidade.
 
-**Independent Test**: Pode ser testado autenticando um usuário A, navegando até um relato criado pelo usuário B, acionando o botão de apoio e confirmando que o contador incrementa em +1 e o botão assume o estado visual de "Apoiado".
+**Independent Test**: Usuário autenticado clica no botão "Favorável" (apoio): o contador de votos favoráveis incrementa em +1, o botão assume o estado ativo e o saldo geral é atualizado.
 
 **Acceptance Scenarios**:
 
-1. **Given** um munícipe autenticado visualizando a listagem ou detalhes de um relato ativo criado por outro morador do seu bairro no qual ainda não votou, **When** ele clica no botão "Apoiar", **Then** o sistema registra o voto, incrementa o contador de votos em 1 e exibe o botão com destaque de apoio ativo.
-2. **Given** um munícipe autenticado visualizando um relato, **When** o voto é computado com sucesso, **Then** o sistema exibe uma notificação visual (Toast) confirmando que o apoio foi registrado.
+1. **Given** um munícipe autenticado visualizando um relato ativo no qual ainda não votou, **When** ele clica no botão de voto "Favorável", **Then** o sistema registra o voto favorável, incrementa `upvotes_count` em 1, atualiza o saldo líquido e ativa visualmente o indicador favorável.
+2. **Given** a confirmação do voto favorável, **When** a interface atualiza, **Then** um toast confirma o apoio registrado.
 
 ---
 
-### User Story 2 - Remover Apoio / Desfazer Voto (Priority: P1)
+### User Story 2 - Votar Desfavorável em um Relato Comunitário (Priority: P1)
 
-Como munícipe autenticado que já apoiou um relato, desejo ter a opção de retirar meu voto caso o problema tenha sido resolvido por meios próprios ou caso eu tenha votado por engano, mantendo os dados da comunidade fidedignos.
+Como munícipe autenticado, desejo votar como "Desfavorável" (contestar) em um relato quando identificar que a demanda não reflete a realidade do bairro, é improcedente ou prejudica a vizinhança, expressando minha discordância de forma transparente.
 
-**Why this priority**: A reversibilidade da ação garante integridade aos dados e proporciona flexibilidade de controle ao cidadão.
+**Why this priority**: Permite que a comunidade autorregule os relatos, evitando falsas priorizações ou demandas que não representem o consenso da vizinhança.
 
-**Independent Test**: Pode ser testado acionando o botão de apoio em um relato já votado pelo usuário atual, verificando se o contador decrementa em -1 e o botão retorna ao estado neutro inicial.
+**Independent Test**: Usuário autenticado clica no botão "Desfavorável" (contestação): o contador de votos desfavoráveis incrementa em +1, o botão desfavorável fica em destaque e o saldo geral é recalculado.
 
 **Acceptance Scenarios**:
 
-1. **Given** um munícipe autenticado visualizando um relato que já apoiou previamente, **When** ele clica novamente no botão de apoio ("Apoiado"), **Then** o sistema remove o voto, decrementa o contador em 1 e atualiza o estado visual do botão para o estado neutro.
-2. **Given** a remoção bem-sucedida do apoio, **When** a interface atualiza, **Then** uma mensagem suave informa que o apoio foi removido.
+1. **Given** um munícipe autenticado visualizando um relato ativo no qual ainda não votou, **When** ele clica no botão de voto "Desfavorável", **Then** o sistema registra o voto desfavorável, incrementa `downvotes_count` em 1, atualiza o saldo líquido e ativa visualmente o indicador desfavorável.
+2. **Given** a confirmação do voto desfavorável, **When** a interface atualiza, **Then** um toast confirma a contestação registrada.
 
 ---
 
-### User Story 3 - Tentativa de Voto por Visitante Não Autenticado (Priority: P2)
+### User Story 3 - Alternar Entre Voto Favorável e Desfavorável (Priority: P1)
 
-Como visitante não autenticado (visitante/anônimo), desejo visualizar a quantidade de apoios dos relatos da comunidade e, ao tentar votar, ser orientado de forma clara a me cadastrar ou entrar no sistema.
+Como munícipe autenticado que já votou previamente em um relato, desejo poder mudar meu voto (de favorável para desfavorável ou vice-versa) caso eu mude de opinião após acompanhar o desenrolar da discussão comunitária.
 
-**Why this priority**: Garante a transparência pública dos dados de prioridade e orienta a conversão de novos munícipes sem quebrar a usabilidade.
+**Why this priority**: Garante consistência de dados em tempo real, sem necessidade de excluir manualmente antes de registrar nova opção.
 
-**Independent Test**: Pode ser testado como visitante deslogado clicando no botão de apoio em qualquer relato e confirmando a abertura da janela de autenticação/login sem registro indevido de voto.
+**Independent Test**: Usuário com voto "Favorável" ativo clica em "Desfavorável": o contador de favoráveis decrementa em -1, o de desfavoráveis incrementa em +1, o estado ativo migra para desfavorável e o histórico registra a transição.
 
 **Acceptance Scenarios**:
 
-1. **Given** um visitante não autenticado na plataforma, **When** ele visualiza os cards de relato, **Then** ele enxerga o número atualizado de apoios em cada relato.
-2. **Given** um visitante não autenticado, **When** ele clica no botão de apoiar um relato, **Then** o sistema impede a ação no backend (401), exibe o diálogo de autenticação/login e preserva a visualização da página.
+1. **Given** um munícipe autenticado que possui voto "Favorável" ativo em um relato, **When** ele clica na opção "Desfavorável", **Then** o sistema decrementa `upvotes_count` em 1, incrementa `downvotes_count` em 1, altera o estado do voto ativo do usuário para `unfavorable` e registra a mudança no histórico de votos.
+2. **Given** um munícipe autenticado que possui voto "Desfavorável" ativo em um relato, **When** ele clica na opção "Favorável", **Then** o sistema decrementa `downvotes_count` em 1, incrementa `upvotes_count` em 1, altera o estado do voto ativo para `favorable` e registra a mudança no histórico de votos.
 
 ---
 
-### User Story 4 - Ordenação por Mais Apoiados na Comunidade (Priority: P3)
+### User Story 4 - Remover / Desfazer o Voto Ativo (Priority: P1)
 
-Como munícipe navegando pelo feed de problemas do bairro, desejo ordenar ou filtrar os relatos pelos "Mais Apoiados", para identificar rapidamente quais são as demandas mais urgentes e prioritárias apontadas pela vizinhança.
+Como munícipe autenticado que já votou (favorável ou desfavorável), desejo retirar meu voto clicando novamente sobre a mesma opção ativa, retornando ao estado neutro de abstenção.
 
-**Why this priority**: Facilita a visualização consolidada das demandas públicas de maior impacto coletivo.
+**Why this priority**: Liberdade do munícipe de revogar seu posicionamento a qualquer momento enquanto o relato estiver aberto.
 
-**Independent Test**: Pode ser testado selecionando a opção de ordenação "Mais Apoiados" nos filtros do feed e verificando que a listagem é reordenada de forma decrescente pelo número de votos.
+**Independent Test**: Usuário clica sobre a opção atualmente ativa (ex: clica em "Favorável" quando já estava favorável): o sistema anula o voto, decrementa a contagem correspondente em -1, retorna o estado visual para neutro e grava o cancelamento no histórico.
 
 **Acceptance Scenarios**:
 
-1. **Given** a tela de listagem de relatos comunitários com múltiplos relatos contendo diferentes contagens de votos, **When** o usuário escolhe a ordenação por "Mais Apoiados", **Then** a lista exibe primeiro os relatos com maior contagem de votos.
+1. **Given** um munícipe autenticado com voto ativo ("Favorável" ou "Desfavorável"), **When** ele clica novamente sobre a opção já selecionada, **Then** o sistema remove o voto ativo, decrementa a respectiva contagem, atualiza o saldo e registra o evento de cancelamento no histórico.
+
+---
+
+### User Story 5 - Histórico e Rastreabilidade de Votos (Priority: P2)
+
+Como administrador ou sistema de governança do Voz do Bairro, desejo que toda ação de votação (criação, alternância e cancelamento) seja registrada em um histórico com timestamp e identificação do usuário, para fins de auditoria, métricas de engajamento e prevenção de fraudes.
+
+**Why this priority**: Evita manipulações, fornece base estatística para a evolução dos relatos e assegura transparência auditável em conformidade com o princípio de Governança Comunitária.
+
+**Independent Test**: Registrar, alterar e remover votos em um relato e verificar se a tabela de histórico armazena cada uma das operações em ordem cronológica com dados de usuário, relato, tipo de evento e timestamp.
+
+**Acceptance Scenarios**:
+
+1. **Given** uma ação de voto realizada por um munícipe autenticado, **When** a operação é efetivada no banco de dados, **Then** um registro de auditoria é inserido na tabela de histórico contendo `user_id`, `community_report_id`, tipo de voto/ação (`favorable`, `unfavorable`, `cancelled`) e a data/hora exata do evento.
+
+---
+
+### User Story 6 - Visualização Pública de Votos e Restrição a Visitantes (Priority: P2)
+
+Como visitante deslogado, desejo ver a quantidade de votos favoráveis, desfavoráveis e o saldo de cada relato no feed e nos detalhes, mas ser impedido de votar diretamente até me autenticar.
+
+**Why this priority**: Transparência comunitária para qualquer cidadão aliada à segurança de que somente cidadãos autenticados participam da votação.
+
+**Independent Test**: Como visitante deslogado, abrir a listagem de relatos, conferir os números de votos e clicar em votar; o sistema deve interceptar a ação com HTTP 401 e exibir a janela de login/cadastro.
+
+**Acceptance Scenarios**:
+
+1. **Given** um visitante deslogado, **When** ele navega pelos relatos, **Then** ele visualiza os contadores de votos favoráveis e desfavoráveis.
+2. **Given** um visitante deslogado, **When** ele clica no botão de voto favorável ou desfavorável, **Then** a requisição é bloqueada, o modal de autenticação é exibido e nenhum voto é registrado.
 
 ---
 
 ### Edge Cases
 
-- **Tentativa de Votar no Próprio Relato**: O criador do relato já possui seu interesse manifestado na criação. Se tentar votar no próprio relato, o sistema rejeita a operação com mensagem amigável: *"Você é o autor deste relato e já manifestou seu apoio ao criá-lo."*
-- **Voto Concorrente / Duplicado**: Se o mesmo usuário submeter requisições paralelas de voto para o mesmo relato, o sistema e o banco de dados garantem restrição de unicidade (`user_id` + `community_report_id`), impedindo votos duplicados e mantendo o contador integro.
-- **Relato Inativo ou Resolvido**: Se um relato estiver com status `resolved` ou `archived`, o botão de votação deve permanecer visível apenas para leitura histórica, desabilitando novas votações ou remoções de votos.
-- **Votação Interbairros**: O munícipe deve pertencer ao mesmo bairro do relato para registrar seu voto como morador local, reforçando o caráter hiperlocal da representatividade comunitária e a base de cálculo de quórum.
+- **Tentativa de Votar no Próprio Relato**: O criador do relato não pode votar (nem a favor nem contra) no relato de sua própria autoria. A interface desabilita os botões de ação para o autor e o backend rejeita com status 403 / mensagem: *"Você é o autor deste relato e não pode votar nele."*
+- **Concorrência e Duplicação**: Duas requisições simultâneas do mesmo usuário são tratadas com integridade transacional e restrição única no banco (`community_report_id`, `user_id`), garantindo que apenas uma seja aplicada e o histórico reflita o estado consistente.
+- **Relato Fechado/Resolvido**: Relatos com status `resolved` ou `archived` não aceitam novos votos, alternâncias ou remoções; a contagem permanece em modo somente leitura.
+- **Voto por Munícipe de Bairro Diferente**: Se restrito territorialmente, moradores de outros bairros recebem mensagem informativa amigável explicando que a votação é restrita a moradores do bairro do relato.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: O sistema DEVE permitir que qualquer munícipe autenticado registre 1 (um) voto de apoio a qualquer relato ativo criado no seu bairro por outro morador.
-- **FR-002**: O sistema DEVE garantir que um usuário NUNCA consiga votar mais de uma vez no mesmo relato (chave única de voto por usuário e relato).
-- **FR-003**: O sistema DEVE permitir que o usuário desfaça (remova) o seu voto de apoio previamente concedido a qualquer momento enquanto o relato estiver aberto.
-- **FR-004**: O sistema DEVE impedir que o autor de um relato vote no próprio relato, retornando feedback claro na interface e validação estrita no backend.
-- **FR-005**: O sistema DEVE manter atualizado o contador consolidado de votos de cada relato (`votes_count`), refletindo adições e remoções de votos de forma atômica.
-- **FR-006**: A API e a interface DEVEM indicar de forma reativa para o usuário autenticado se ele já apoiou cada relato (`has_voted: boolean`).
-- **FR-007**: Visitantes não autenticados DEVEM conseguir visualizar o total de votos de cada relato, mas DEVEM ser impedidos de votar, sendo convidados a fazer login através do diálogo de autenticação.
-- **FR-008**: O sistema DEVE disponibilizar opção de ordenação no feed de relatos para classificar por maior número de apoios ("Mais Apoiados").
+- **FR-001**: O sistema DEVE permitir que munícipes autenticados registrem voto **favorável** (apoio) ou **desfavorável** (contestação) em qualquer relato comunitário ativo criado por outros munícipes no seu bairro.
+- **FR-002**: Cada munícipe DEVE possuir no máximo 1 (um) voto ativo por relato a qualquer momento, sendo esse voto do tipo `favorable` ou `unfavorable`.
+- **FR-003**: Ao votar na opção contrária ao voto ativo atual (ex: de favorável para desfavorável), o sistema DEVE atômica e simultaneamente descontar 1 da contagem anterior e somar 1 na nova contagem escolhida, atualizando o saldo do relato.
+- **FR-004**: Ao clicar na mesma opção de voto que já está ativa, o sistema DEVE desconsiderar/remover o voto ativo, decrementando a contagem correspondente e retornando o status do usuário no relato para neutro (`null`).
+- **FR-005**: O sistema DEVE impedir estritamente que o autor de um relato registre qualquer voto (favorável ou desfavorável) no seu próprio relato.
+- **FR-006**: O sistema DEVE registrar um histórico cronológico e imutável de todas as ações de votação (voto favorável, voto desfavorável, alternância e cancelamento), armazenando referências ao munícipe, ao relato, à ação realizada e à data/hora.
+- **FR-007**: O sistema DEVE manter contadores consolidados na entidade do relato: `upvotes_count` (votos favoráveis), `downvotes_count` (votos desfavoráveis) e `score` (saldo: upvotes - downvotes).
+- **FR-008**: As consultas de relatos para o usuário autenticado DEVEM retornar o estado corrente do seu voto no relato: `user_vote: 'favorable' | 'unfavorable' | null`.
+- **FR-009**: Visitantes não autenticados DEVEM conseguir visualizar os contadores de votos favoráveis, desfavoráveis e o saldo, mas DEVEM ser impedidos de votar, sendo direcionados ao diálogo de login/cadastro.
+- **FR-010**: O feed de relatos DEVE disponibilizar opções de ordenação por "Mais Apoiados" (maior saldo ou maior volume de votos favoráveis).
 
 ### Key Entities *(include if feature involves data)*
 
-- **CommunityReportVote**: Representa o voto/apoio unitário registrado por um cidadão a um relato.
-  - Atributos: `id`, `community_report_id` (relacionamento com o relato), `user_id` (relacionamento com o cidadão votante), `created_at`, `updated_at`.
-  - Restrições: Índice único composto em `(community_report_id, user_id)` para impedir duplicidade no nível de banco de dados.
+- **CommunityReportVote (Estado Atual do Voto)**:
+  - Tabela relacional que conecta o munícipe ao relato, mantendo o voto atualmente ativo.
+  - Atributos: `id`, `community_report_id` (chave estrangeira), `user_id` (chave estrangeira), `vote_type` (`favorable` ou `unfavorable`), `created_at`, `updated_at`.
+  - Restrição: Chave única composta em `(community_report_id, user_id)`.
+- **CommunityReportVoteHistory (Histórico e Auditoria de Votações)**:
+  - Tabela relacional imutável de log de eventos para auditoria, transparência e métricas temporais.
+  - Atributos: `id`, `community_report_id` (chave estrangeira), `user_id` (chave estrangeira), `action` (`favorable`, `unfavorable`, `cancelled`), `previous_action` (opcional: voto anterior para auditoria de transição), `ip_address` (para auditoria de segurança), `created_at`.
 - **CommunityReport (Agregação)**:
-  - Atributo atualizado: `votes_count` (inteiro positivo mantido sincronizado).
-  - Propriedade contextual calculada: `has_voted` (verdadeiro se o usuário requisitante autenticado possui voto ativo neste relato).
+  - Atributos atualizados: `upvotes_count` (total de votos favoráveis ativos), `downvotes_count` (total de votos desfavoráveis ativos), `score` (saldo líquido calculado ou mantido: `upvotes_count - downvotes_count`).
+  - Atributo contextual na API: `user_vote` (`'favorable' | 'unfavorable' | null`).
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: Ação de votar ou remover voto reflete na interface em menos de 500ms, com feedback visual imediato e sem recarregar a página.
-- **SC-002**: Zero duplicidade de votos: 100% das tentativas de votos repetidos pelo mesmo usuário são rejeitadas e auditadas sem corrupção de contagem.
-- **SC-003**: 100% de precisão na contagem exibida no card da listagem e na página de detalhes do relato.
-- **SC-004**: Usuários não autenticados são devidamente redirecionados para a tela/modal de login em 100% das tentativas de votação direta.
+- **SC-001**: O processamento de voto, alternância ou cancelamento ocorre em menos de 500ms, com feedback visual imediato nos cards e detalhes do relato.
+- **SC-002**: 100% de precisão matemática e atomicidade nas contagens: a soma de `upvotes_count` e `downvotes_count` corresponde exatamente à quantidade de registros ativos na tabela de votos.
+- **SC-003**: 100% das transições de voto (criação, alternância e cancelamento) são auditadas e persistidas na tabela de histórico com integridade referencial.
+- **SC-004**: Zero votos duplicados: nenhuma colisão de concorrência é permitida pela restrição de unicidade por usuário e relato.
+- **SC-005**: Visitantes não autenticados têm taxa de 100% de bloqueio com direcionamento para autenticação amigável.
 
 ## Assumptions
 
-- O usuário já possui cadastro e endereço com bairro definido conforme implementado na especificação `003-user-auth-profile`.
-- A estrutura de relatos comunitários implementada na especificação `004-community-reports` serve como base direta para a vinculação dos votos.
-- O cálculo do quórum de 60% para destaque na home page (RF05) utilizará a contagem e os registros desta entidade de votos como fonte de dados primordial.
-- Componentes visuais do botão de apoio e badges de votação utilizarão o ecossistema `shadcn-vue` (Button, Badge, Tooltip) conforme a Constituição do Projeto.
+- O cidadão possui endereço e bairro cadastrados conforme o módulo de autenticação (`003-user-auth-profile`).
+- O modelo e tabela de relatos implementados em `004-community-reports` serão estendidos com os contadores de votos e o relacionamento com as tabelas de votos e histórico.
+- Os componentes visuais utilizarão a biblioteca `shadcn-vue` (Botões de Upvote/Downvote com ícones intuitivos como ArrowUp / ArrowDown ou ThumbsUp / ThumbsDown, Badges de contagem e Tooltip explicativo) respeitando o princípio de acessibilidade e design system da Constituição.
+- O cálculo do quórum de 60% (RF05) utilizará a contagem de votos favoráveis (`upvotes_count`) em relação aos moradores do bairro.
