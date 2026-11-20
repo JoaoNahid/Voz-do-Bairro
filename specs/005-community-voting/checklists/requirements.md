@@ -31,5 +31,10 @@
 
 ## Notes
 
-- Especificação atualizada com suporte a voto favorável, desfavorável, alternância com recálculo atômico, cancelamento de voto e tabela relacional de histórico e auditoria.
-- Pronta para a fase de clarificação e refinamento.
+- Especificação 100% clarificada e validada:
+  - 5/5 decisões críticas integradas na seção Clarifications e refletidas nos requisitos funcionais e entidades.
+  - Votação bipolar (favorável e desfavorável) com acionamento 1-click.
+  - Alternância atômica e cancelamento de votos.
+  - Tabela relacional de auditoria e histórico privado de votações.
+  - Votação híbrida/ponderada com separação de votos locais para alimentar o quórum de 60% do RF05.
+- Pronta para avançar para `/speckit-plan`.
