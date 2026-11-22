@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CepController;
 use App\Http\Controllers\CommunityReportController;
+use App\Http\Controllers\CommunityReportVoteController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,4 +38,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/reports/{id}', [CommunityReportController::class, 'update'])->whereNumber('id');
     Route::patch('/reports/{id}/resolve', [CommunityReportController::class, 'resolve'])->whereNumber('id');
     Route::delete('/reports/{id}', [CommunityReportController::class, 'destroy'])->whereNumber('id');
+
+    // Voting routes
+    Route::post('/reports/{id}/votes', [CommunityReportVoteController::class, 'store'])->whereNumber('id');
+    Route::delete('/reports/{id}/votes', [CommunityReportVoteController::class, 'destroy'])->whereNumber('id');
 });

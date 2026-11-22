@@ -3,10 +3,10 @@ import { computed } from 'vue';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import ReportVoteButtons from './ReportVoteButtons.vue';
 import {
   MapPin,
   Calendar,
-  ThumbsUp,
   ArrowRight,
   User,
   CheckCircle2,
@@ -22,6 +22,10 @@ export interface ReportItem {
   category: string;
   status: string;
   votes_count: number;
+  upvotes_count?: number;
+  downvotes_count?: number;
+  score?: number;
+  user_vote?: 'favorable' | 'unfavorable' | null;
   created_at: string;
   user?: {
     id: number;
@@ -41,10 +45,13 @@ export interface ReportItem {
 
 const props = defineProps<{
   report: ReportItem;
+  currentUserId?: number | null;
 }>();
 
 const emit = defineEmits<{
   (e: 'view-details', report: ReportItem): void;
+  (e: 'voted', payload: any): void;
+  (e: 'require-auth'): void;
 }>();
 
 const categoryConfig = computed(() => {
@@ -75,25 +82,29 @@ const statusConfig = computed(() => {
 
 const formattedDate = computed(() => {
   if (!props.report.created_at) return '';
-  const d = new Date(props.report.created_at);
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  const date = new Date(props.report.created_at);
+  return date.toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
 });
 </script>
 
 <template>
-  <Card class="hover:shadow-md transition-all duration-200 flex flex-col justify-between border-slate-200 overflow-hidden group">
+  <Card class="hover:shadow-md transition-shadow border-slate-200 flex flex-col justify-between overflow-hidden">
     <CardHeader class="p-5 pb-3">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <Badge variant="outline" class="text-[11px] font-semibold py-0.5 px-2" :class="categoryConfig.class">
+        <Badge variant="outline" :class="categoryConfig.class" class="text-xs font-medium">
           {{ categoryConfig.label }}
         </Badge>
-        <Badge variant="outline" class="text-[11px] font-medium py-0.5 px-2 flex items-center gap-1" :class="statusConfig.class">
+        <Badge variant="outline" :class="statusConfig.class" class="text-xs font-medium gap-1 flex items-center">
           <component :is="statusConfig.icon" class="w-3 h-3" />
           {{ statusConfig.label }}
         </Badge>
       </div>
 
-      <CardTitle class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-primary transition-colors line-clamp-2">
+      <CardTitle class="text-base sm:text-lg font-bold text-slate-900 line-clamp-2 leading-snug">
         {{ report.title }}
       </CardTitle>
 
@@ -127,17 +138,24 @@ const formattedDate = computed(() => {
       </div>
     </CardContent>
 
-    <CardFooter class="p-5 pt-3 bg-slate-50/50 flex items-center justify-between border-t border-slate-100">
-      <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-        <ThumbsUp class="w-3.5 h-3.5 text-primary" />
-        <span>{{ report.votes_count }} apoios</span>
-      </div>
+    <CardFooter class="p-5 pt-3 bg-slate-50/50 flex items-center justify-between border-t border-slate-100 gap-2 flex-wrap">
+      <ReportVoteButtons
+        :report-id="report.id"
+        :upvotes-count="report.upvotes_count ?? report.votes_count ?? 0"
+        :downvotes-count="report.downvotes_count ?? 0"
+        :score="report.score ?? 0"
+        :user-vote="report.user_vote"
+        :is-author="Boolean(currentUserId && report.user_id === currentUserId)"
+        :status="report.status"
+        @voted="(payload) => emit('voted', payload)"
+        @require-auth="emit('require-auth')"
+      />
 
       <Button
         variant="ghost"
         size="sm"
         @click="emit('view-details', report)"
-        class="text-xs font-semibold text-primary hover:text-primary/90 hover:bg-primary/5 p-0 h-auto"
+        class="text-xs font-semibold text-primary hover:text-primary/90 hover:bg-primary/5 p-0 h-auto ml-auto"
       >
         <span>Ver Detalhes</span>
         <ArrowRight class="w-3.5 h-3.5 ml-1" />

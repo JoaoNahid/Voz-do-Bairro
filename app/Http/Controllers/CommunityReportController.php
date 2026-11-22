@@ -24,7 +24,18 @@ class CommunityReportController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $query = CommunityReport::query()->with(['address', 'user:id,name']);
+        $user = $request->user();
+
+        $query = CommunityReport::query()->with([
+            'address',
+            'user:id,name',
+        ]);
+
+        if ($user) {
+            $query->with(['votes' => function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            }]);
+        }
 
         if ($request->filled('neighborhood')) {
             $query->byNeighborhood((string) $request->input('neighborhood'));
@@ -45,9 +56,26 @@ class CommunityReportController extends Controller
             $query->search((string) $request->input('search'));
         }
 
-        $reports = $query->latest('created_at')->paginate(
+        // Sorting: most_supported (score DESC) or default latest
+        if ($request->input('sort') === 'most_supported') {
+            $query->orderByDesc('score')->latest('created_at');
+        } else {
+            $query->latest('created_at');
+        }
+
+        $reports = $query->paginate(
             perPage: (int) $request->input('per_page', 15)
         );
+
+        $reports->getCollection()->transform(function (CommunityReport $report) use ($user) {
+            $userVote = null;
+            if ($user && $report->relationLoaded('votes')) {
+                $userVote = $report->votes->first()?->vote_type;
+                $report->unsetRelation('votes');
+            }
+            $report->user_vote = $userVote;
+            return $report;
+        });
 
         return response()->json($reports);
     }
@@ -71,9 +99,26 @@ class CommunityReportController extends Controller
     /**
      * Public details of a single report.
      */
-    public function show(int $id): JsonResponse
+    public function show(Request $request, int $id): JsonResponse
     {
-        $report = CommunityReport::with(['address', 'user:id,name'])->findOrFail($id);
+        $user = $request->user();
+
+        $query = CommunityReport::with(['address', 'user:id,name']);
+
+        if ($user) {
+            $query->with(['votes' => function ($q) use ($user) {
+                $q->where('user_id', $user->id);
+            }]);
+        }
+
+        $report = $query->findOrFail($id);
+
+        $userVote = null;
+        if ($user && $report->relationLoaded('votes')) {
+            $userVote = $report->votes->first()?->vote_type;
+            $report->unsetRelation('votes');
+        }
+        $report->user_vote = $userVote;
 
         return response()->json(['data' => $report]);
     }
@@ -96,11 +141,25 @@ class CommunityReportController extends Controller
      */
     public function myReports(Request $request): JsonResponse
     {
+        $user = $request->user();
+
         $reports = CommunityReport::query()
-            ->where('user_id', $request->user()->id)
-            ->with(['address'])
+            ->where('user_id', $user->id)
+            ->with([
+                'address',
+                'votes' => function ($q) use ($user) {
+                    $q->where('user_id', $user->id);
+                },
+            ])
             ->latest('created_at')
             ->paginate((int) $request->input('per_page', 15));
+
+        $reports->getCollection()->transform(function (CommunityReport $report) {
+            $userVote = $report->relationLoaded('votes') ? $report->votes->first()?->vote_type : null;
+            $report->unsetRelation('votes');
+            $report->user_vote = $userVote;
+            return $report;
+        });
 
         return response()->json($reports);
     }

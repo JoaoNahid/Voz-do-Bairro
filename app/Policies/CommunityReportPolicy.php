@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Models\CommunityReport;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class CommunityReportPolicy
 {
@@ -58,5 +59,38 @@ class CommunityReportPolicy
     public function delete(User $user, CommunityReport $communityReport): bool
     {
         return $user->id === $communityReport->user_id && $communityReport->status === 'aberto';
+    }
+
+    /**
+     * Determine whether the user can vote on the report.
+     * The author cannot vote on their own report, and the report must be open.
+     */
+    public function vote(User $user, CommunityReport $communityReport): Response
+    {
+        if ($user->id === $communityReport->user_id) {
+            return Response::deny('Você é o autor deste relato e não pode votar nele.');
+        }
+
+        if ($communityReport->status !== 'aberto') {
+            return Response::deny('Este relato não está aberto para votação.');
+        }
+
+        return Response::allow();
+    }
+
+    /**
+     * Determine whether the user can unvote from the report.
+     */
+    public function unvote(User $user, CommunityReport $communityReport): Response
+    {
+        if ($user->id === $communityReport->user_id) {
+            return Response::deny('Você é o autor deste relato.');
+        }
+
+        if ($communityReport->status !== 'aberto') {
+            return Response::deny('Este relato não está aberto para alteração de votos.');
+        }
+
+        return Response::allow();
     }
 }

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 
 class CommunityReport extends Model
@@ -26,6 +27,12 @@ class CommunityReport extends Model
         'category',
         'status',
         'votes_count',
+        'upvotes_count',
+        'downvotes_count',
+        'score',
+        'local_upvotes_count',
+        'local_downvotes_count',
+        'local_score',
     ];
 
     /**
@@ -35,6 +42,12 @@ class CommunityReport extends Model
      */
     protected $casts = [
         'votes_count' => 'integer',
+        'upvotes_count' => 'integer',
+        'downvotes_count' => 'integer',
+        'score' => 'integer',
+        'local_upvotes_count' => 'integer',
+        'local_downvotes_count' => 'integer',
+        'local_score' => 'integer',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -53,6 +66,22 @@ class CommunityReport extends Model
     public function address(): MorphOne
     {
         return $this->morphOne(Address::class, 'addressable');
+    }
+
+    /**
+     * Active votes on this report.
+     */
+    public function votes(): HasMany
+    {
+        return $this->hasMany(CommunityReportVote::class);
+    }
+
+    /**
+     * Immutable vote audit histories on this report.
+     */
+    public function voteHistories(): HasMany
+    {
+        return $this->hasMany(CommunityReportVoteHistory::class);
     }
 
     /**

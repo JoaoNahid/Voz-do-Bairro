@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref } from 'vue';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Filter, X, RefreshCw } from 'lucide-vue-next';
+import { Search, RefreshCw, Flame, Clock } from 'lucide-vue-next';
 
-interface Filters {
+export interface Filters {
   search: string;
   neighborhood: string;
   category: string;
   status: string;
+  sort: string;
 }
 
 const props = defineProps<{
@@ -94,7 +95,7 @@ function handleReset() {
       </div>
     </div>
 
-    <!-- Bottom Row: ODS Categories & Status Pills -->
+    <!-- Bottom Row: ODS Categories & Sorting / Status -->
     <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
       <!-- Categories Pills -->
       <div class="flex flex-wrap items-center gap-1.5 overflow-x-auto py-1">
@@ -112,18 +113,34 @@ function handleReset() {
         </button>
       </div>
 
-      <!-- Status Select -->
-      <div class="flex items-center gap-2 text-xs">
-        <span class="text-slate-500 font-medium">Status:</span>
-        <select
-          :value="modelValue.status"
-          @change="updateFilter('status', ($event.target as HTMLSelectElement).value)"
-          class="bg-slate-50 border border-slate-200 rounded px-2 py-1 text-slate-700 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-        >
-          <option v-for="st in statuses" :key="st.id" :value="st.id">
-            {{ st.label }}
-          </option>
-        </select>
+      <!-- Sorting & Status Selects -->
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <!-- Sort Order -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500 font-medium">Ordenar:</span>
+          <select
+            :value="modelValue.sort || 'latest'"
+            @change="updateFilter('sort', ($event.target as HTMLSelectElement).value)"
+            class="bg-slate-50 border border-slate-200 rounded px-2 py-1 text-slate-700 text-xs focus:outline-none focus:ring-1 focus:ring-primary font-medium"
+          >
+            <option value="latest">Mais Recentes</option>
+            <option value="most_supported">🔥 Mais Apoiados</option>
+          </select>
+        </div>
+
+        <!-- Status Select -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500 font-medium">Status:</span>
+          <select
+            :value="modelValue.status"
+            @change="updateFilter('status', ($event.target as HTMLSelectElement).value)"
+            class="bg-slate-50 border border-slate-200 rounded px-2 py-1 text-slate-700 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+          >
+            <option v-for="st in statuses" :key="st.id" :value="st.id">
+              {{ st.label }}
+            </option>
+          </select>
+        </div>
       </div>
     </div>
   </div>
