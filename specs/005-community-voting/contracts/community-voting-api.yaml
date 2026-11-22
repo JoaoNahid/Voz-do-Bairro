@@ -1,0 +1,128 @@
+openapi: 3.0.3
+info:
+  title: Voz do Bairro - Community Voting API
+  description: Endpoints para votação comunitária em relatos de infraestrutura urbana (RF04).
+  version: 1.0.0
+paths:
+  /api/reports/{id}/votes:
+    post:
+      summary: Registrar, alternar ou remover voto em um relato comunitário
+      description: |
+        Permite que um munícipe autenticado vote de forma favorável ou desfavorável.
+        - Se o usuário não possuía voto: registra o voto informado.
+        - Se o usuário já possuía o mesmo tipo de voto ativo: remove o voto (toggle / cancelamento).
+        - Se o usuário possuía o voto oposto: alterna o voto de forma atômica.
+        - Autores de relatos são impedidos de votar no próprio relato (retorna HTTP 403).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID do relato comunitário
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - type
+              properties:
+                type:
+                  type: string
+                  enum: [favorable, unfavorable]
+                  description: Tipo do voto a ser aplicado
+      responses:
+        '200':
+          description: Voto computado ou alterado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoteResponse'
+        '401':
+          description: Não autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Proibido (ex.: autor tentando votar no próprio relato ou relato arquivado/resolvido)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Relato não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      summary: Remover explicitamente o voto ativo do munícipe no relato
+      description: Remove qualquer voto ativo (favorável ou desfavorável) do usuário autenticado no relato especificado.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID do relato comunitário
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Voto removido com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoteResponse'
+        '401':
+          description: Não autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Relato não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    VoteResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Apoio registrado com sucesso!
+        report:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 42
+            upvotes_count:
+              type: integer
+              example: 15
+            downvotes_count:
+              type: integer
+              example: 2
+            score:
+              type: integer
+              example: 13
+            user_vote:
+              type: string
+              nullable: true
+              enum: [favorable, unfavorable, null]
+              example: favorable
+            is_local_resident:
+              type: boolean
+              example: true
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Você é o autor deste relato e não pode votar nele.
