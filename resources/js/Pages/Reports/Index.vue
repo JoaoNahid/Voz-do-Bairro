@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted } from 'vue';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import { useSessionStore } from '@/stores/sessionStore';
 import ReportCard, { type ReportItem } from '@/Components/Reports/ReportCard.vue';
-import ReportFilters from '@/Components/Reports/ReportFilters.vue';
+import ReportFilters, { type Filters } from '@/Components/Reports/ReportFilters.vue';
 import CreateReportDialog from '@/Pages/Reports/CreateReportDialog.vue';
 import ShowReportDialog from '@/Pages/Reports/Show.vue';
 import {
@@ -14,7 +14,6 @@ import {
   Loader2,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
 } from 'lucide-vue-next';
 
 const emit = defineEmits<{
@@ -35,11 +34,12 @@ const pagination = ref({
   per_page: 15,
 });
 
-const filters = ref({
+const filters = ref<Filters>({
   search: '',
   neighborhood: '',
   category: '',
   status: 'aberto',
+  sort: 'latest',
 });
 
 // Dialogs state
@@ -70,6 +70,9 @@ async function fetchReports(page = 1) {
     if (filters.value.neighborhood) params.set('neighborhood', filters.value.neighborhood);
     if (filters.value.category) params.set('category', filters.value.category);
     if (filters.value.status) params.set('status', filters.value.status);
+    if (filters.value.sort && filters.value.sort !== 'latest') {
+      params.set('sort', filters.value.sort);
+    }
 
     const res = await fetch(`/api/reports?${params.toString()}`);
     if (res.ok) {
@@ -111,7 +114,7 @@ function handleViewDetails(report: ReportItem) {
   isShowDialogOpen.value = true;
 }
 
-function handleCreated(newReport: ReportItem) {
+function handleCreated() {
   fetchReports(1);
   fetchNeighborhoods();
 }
@@ -122,8 +125,27 @@ function handleResetFilters() {
     neighborhood: '',
     category: '',
     status: 'aberto',
+    sort: 'latest',
   };
   fetchReports(1);
+}
+
+function handleReportVoted(payload: any) {
+  const target = reports.value.find((r) => r.id === payload.reportId);
+  if (target) {
+    target.upvotes_count = payload.upvotesCount;
+    target.downvotes_count = payload.downvotesCount;
+    target.score = payload.score;
+    target.votes_count = payload.upvotesCount;
+    target.user_vote = payload.userVote;
+  }
+  if (selectedReport.value && selectedReport.value.id === payload.reportId) {
+    selectedReport.value.upvotes_count = payload.upvotesCount;
+    selectedReport.value.downvotes_count = payload.downvotesCount;
+    selectedReport.value.score = payload.score;
+    selectedReport.value.votes_count = payload.upvotesCount;
+    selectedReport.value.user_vote = payload.userVote;
+  }
 }
 
 onMounted(() => {
@@ -208,7 +230,10 @@ onMounted(() => {
             v-for="rep in reports"
             :key="rep.id"
             :report="rep"
+            :current-user-id="sessionStore.user?.id"
             @view-details="handleViewDetails"
+            @voted="handleReportVoted"
+            @require-auth="emit('require-auth', 'login')"
           />
         </div>
 
@@ -250,7 +275,10 @@ onMounted(() => {
     <ShowReportDialog
       :open="isShowDialogOpen"
       :report="selectedReport"
+      :current-user-id="sessionStore.user?.id"
       @update:open="isShowDialogOpen = $event"
+      @voted="handleReportVoted"
+      @require-auth="emit('require-auth', 'login')"
     />
   </div>
 </template>

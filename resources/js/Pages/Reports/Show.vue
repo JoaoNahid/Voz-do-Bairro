@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import ReportVoteButtons from '@/Components/Reports/ReportVoteButtons.vue';
 import {
   MapPin,
   Calendar,
@@ -19,17 +20,19 @@ import {
   Clock,
   XCircle,
   FileText,
-  ShieldCheck,
 } from 'lucide-vue-next';
 import type { ReportItem } from '@/Components/Reports/ReportCard.vue';
 
 const props = defineProps<{
   open: boolean;
   report: ReportItem | null;
+  currentUserId?: number | null;
 }>();
 
 const emit = defineEmits<{
   (e: 'update:open', val: boolean): void;
+  (e: 'voted', payload: any): void;
+  (e: 'require-auth'): void;
 }>();
 
 const categoryConfig = computed(() => {
@@ -65,6 +68,17 @@ const formattedDate = computed(() => {
   const d = new Date(props.report.created_at);
   return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
 });
+
+const handleVoted = (payload: any) => {
+  if (props.report && props.report.id === payload.reportId) {
+    props.report.upvotes_count = payload.upvotesCount;
+    props.report.downvotes_count = payload.downvotesCount;
+    props.report.score = payload.score;
+    props.report.votes_count = payload.upvotesCount;
+    props.report.user_vote = payload.userVote;
+  }
+  emit('voted', payload);
+};
 </script>
 
 <template>
@@ -143,21 +157,34 @@ const formattedDate = computed(() => {
           </div>
         </div>
 
-        <!-- Impact & Support Banner -->
-        <div class="bg-emerald-50/70 border border-emerald-200/80 p-4 rounded-xl flex items-center justify-between">
+        <!-- Impact & Support Banner with Interactive Voting -->
+        <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3">
-            <div class="p-2 rounded-lg bg-emerald-100 text-emerald-800">
+            <div class="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
               <ThumbsUp class="w-5 h-5" />
             </div>
             <div>
-              <div class="text-sm font-bold text-emerald-950">
-                {{ report.votes_count }} apoios comunitários
+              <div class="text-sm font-bold text-slate-900">
+                Apoio e Relevância Comunitária
               </div>
-              <div class="text-xs text-emerald-700">
-                Ao alcançar 60% dos moradores do bairro, esta demanda ganha relevância prioritária pública.
+              <div class="text-xs text-slate-500">
+                Saldo atual: <strong>{{ report.score ?? (report.upvotes_count ?? report.votes_count) }}</strong> pontos ({{ report.upvotes_count ?? report.votes_count }} apoios / {{ report.downvotes_count ?? 0 }} contestações).
               </div>
             </div>
           </div>
+
+          <ReportVoteButtons
+            :report-id="report.id"
+            :upvotes-count="report.upvotes_count ?? report.votes_count ?? 0"
+            :downvotes-count="report.downvotes_count ?? 0"
+            :score="report.score ?? 0"
+            :user-vote="report.user_vote"
+            :is-author="Boolean(currentUserId && report.user_id === currentUserId)"
+            :status="report.status"
+            size="default"
+            @voted="handleVoted"
+            @require-auth="emit('require-auth')"
+          />
         </div>
       </div>
 
