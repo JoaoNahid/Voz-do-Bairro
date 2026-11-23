@@ -11,6 +11,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import ReportVoteButtons from '@/Components/Reports/ReportVoteButtons.vue';
+import QuorumProgressBar from '@/Components/Reports/QuorumProgressBar.vue';
 import {
   MapPin,
   Calendar,
@@ -20,6 +21,8 @@ import {
   Clock,
   XCircle,
   FileText,
+  Sparkles,
+  Trophy,
 } from 'lucide-vue-next';
 import type { ReportItem } from '@/Components/Reports/ReportCard.vue';
 
@@ -89,6 +92,22 @@ const handleVoted = (payload: any) => {
           <Badge variant="outline" class="text-xs font-semibold py-0.5 px-2.5" :class="categoryConfig.class">
             {{ categoryConfig.label }}
           </Badge>
+          <Badge
+            v-if="report.is_promoted && report.status === 'resolvido'"
+            variant="outline"
+            class="text-xs font-bold py-0.5 px-2.5 flex items-center gap-1 bg-emerald-100 text-emerald-900 border-emerald-300"
+          >
+            <Trophy class="w-3.5 h-3.5 text-emerald-600" />
+            <span>Prioridade Atendida • Conquista</span>
+          </Badge>
+          <Badge
+            v-else-if="report.is_promoted"
+            variant="outline"
+            class="text-xs font-bold py-0.5 px-2.5 flex items-center gap-1 bg-amber-100 text-amber-900 border-amber-300"
+          >
+            <Sparkles class="w-3.5 h-3.5 text-amber-600 animate-pulse" />
+            <span>Demanda Prioritária 60%+</span>
+          </Badge>
           <Badge variant="outline" class="text-xs font-medium py-0.5 px-2.5 flex items-center gap-1" :class="statusConfig.class">
             <component :is="statusConfig.icon" class="w-3.5 h-3.5" />
             {{ statusConfig.label }}
@@ -155,6 +174,23 @@ const handleVoted = (payload: any) => {
               <span>{{ report.address.complemento }}</span>
             </div>
           </div>
+        </div>
+
+        <!-- Quorum & Relevance Progress -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5 mb-2">
+            <Sparkles class="w-4 h-4 text-amber-500" />
+            Quórum de Relevância Pública do Bairro
+          </h4>
+          <QuorumProgressBar
+            :quorum-percentage="report.quorum_percentage ?? 0"
+            :local-score="report.local_score ?? 0"
+            :local-upvotes="report.local_upvotes_count ?? 0"
+            :total-residents="report.bairro_residents_count ?? 1"
+            :is-promoted="report.is_promoted ?? false"
+            :is-resolved="report.status === 'resolvido'"
+            :compact="false"
+          />
         </div>
 
         <!-- Impact & Support Banner with Interactive Voting -->

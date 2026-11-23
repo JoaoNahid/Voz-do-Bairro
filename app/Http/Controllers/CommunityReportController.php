@@ -191,6 +191,29 @@ class CommunityReportController extends Controller
     }
 
     /**
+     * Public listing of priority reports promoted by reaching 60%+ quorum.
+     */
+    public function priority(Request $request): JsonResponse
+    {
+        $status = $request->query('status', 'aberto');
+        $limit = min(12, max(1, (int) $request->query('limit', 6)));
+
+        $query = CommunityReport::with(['address', 'user:id,name'])
+            ->promoted();
+
+        if ($status) {
+            $query->byStatus($status);
+        }
+
+        $reports = $query->orderByDesc('quorum_percentage')
+            ->orderByDesc('promoted_at')
+            ->limit($limit)
+            ->get();
+
+        return response()->json(['data' => $reports]);
+    }
+
+    /**
      * Cancel an open community report (author only).
      */
     public function destroy(int $id): JsonResponse

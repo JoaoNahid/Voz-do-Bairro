@@ -28,6 +28,7 @@ Route::prefix('profile')->group(function () {
 
 // Public Community Reports routes (read-only)
 Route::get('/reports', [CommunityReportController::class, 'index']);
+Route::get('/reports/priority', [CommunityReportController::class, 'priority']);
 Route::get('/reports/neighborhoods', [CommunityReportController::class, 'neighborhoods']);
 Route::get('/reports/{id}', [CommunityReportController::class, 'show'])->whereNumber('id');
 

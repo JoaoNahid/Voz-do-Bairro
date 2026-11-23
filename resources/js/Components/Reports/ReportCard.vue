@@ -4,6 +4,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import ReportVoteButtons from './ReportVoteButtons.vue';
+import QuorumProgressBar from './QuorumProgressBar.vue';
 import {
   MapPin,
   Calendar,
@@ -12,6 +13,8 @@ import {
   CheckCircle2,
   Clock,
   XCircle,
+  Sparkles,
+  Trophy,
 } from 'lucide-vue-next';
 
 export interface ReportItem {
@@ -25,6 +28,13 @@ export interface ReportItem {
   upvotes_count?: number;
   downvotes_count?: number;
   score?: number;
+  local_upvotes_count?: number;
+  local_downvotes_count?: number;
+  local_score?: number;
+  is_promoted?: boolean;
+  promoted_at?: string | null;
+  quorum_percentage?: number;
+  bairro_residents_count?: number;
   user_vote?: 'favorable' | 'unfavorable' | null;
   created_at: string;
   user?: {
@@ -94,14 +104,32 @@ const formattedDate = computed(() => {
 <template>
   <Card class="hover:shadow-md transition-shadow border-slate-200 flex flex-col justify-between overflow-hidden">
     <CardHeader class="p-5 pb-3">
-      <div class="flex items-center justify-between gap-2 mb-2">
+      <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
         <Badge variant="outline" :class="categoryConfig.class" class="text-xs font-medium">
           {{ categoryConfig.label }}
         </Badge>
-        <Badge variant="outline" :class="statusConfig.class" class="text-xs font-medium gap-1 flex items-center">
-          <component :is="statusConfig.icon" class="w-3 h-3" />
-          {{ statusConfig.label }}
-        </Badge>
+        <div class="flex items-center gap-1.5 ml-auto">
+          <Badge
+            v-if="report.is_promoted && report.status === 'resolvido'"
+            variant="outline"
+            class="bg-emerald-100 text-emerald-900 border-emerald-300 font-bold text-[11px] gap-1 flex items-center shadow-xs"
+          >
+            <Trophy class="w-3 h-3 text-emerald-600" />
+            <span>Prioridade Atendida</span>
+          </Badge>
+          <Badge
+            v-else-if="report.is_promoted"
+            variant="outline"
+            class="bg-amber-100 text-amber-900 border-amber-300 font-bold text-[11px] gap-1 flex items-center shadow-xs"
+          >
+            <Sparkles class="w-3 h-3 text-amber-600 animate-pulse" />
+            <span>Prioridade 60%+</span>
+          </Badge>
+          <Badge variant="outline" :class="statusConfig.class" class="text-xs font-medium gap-1 flex items-center">
+            <component :is="statusConfig.icon" class="w-3 h-3" />
+            {{ statusConfig.label }}
+          </Badge>
+        </div>
       </div>
 
       <CardTitle class="text-base sm:text-lg font-bold text-slate-900 line-clamp-2 leading-snug">
@@ -113,7 +141,20 @@ const formattedDate = computed(() => {
       </CardDescription>
     </CardHeader>
 
-    <CardContent class="px-5 py-2 space-y-2">
+    <CardContent class="px-5 py-2 space-y-3">
+      <!-- Quorum Progress Bar Component -->
+      <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+        <QuorumProgressBar
+          :quorum-percentage="report.quorum_percentage ?? 0"
+          :local-score="report.local_score ?? 0"
+          :local-upvotes="report.local_upvotes_count ?? 0"
+          :total-residents="report.bairro_residents_count ?? 1"
+          :is-promoted="report.is_promoted ?? false"
+          :is-resolved="report.status === 'resolvido'"
+          :compact="true"
+        />
+      </div>
+
       <!-- Address -->
       <div class="flex items-center gap-1.5 text-xs text-slate-600">
         <MapPin class="w-3.5 h-3.5 text-slate-400 shrink-0" />
