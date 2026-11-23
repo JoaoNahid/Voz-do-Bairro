@@ -8,6 +8,16 @@
 
 **Input**: User description: "RF05: Relevância Pública (Quórum de 60%): O sistema calcula dinamicamente o quórum de votos considerando o total de moradores cadastrados no bairro. Quando um relato alcança mais de 60% de votos (saldo local de moradores do bairro), ele é promovido à página principal do sistema como demanda prioritária pública com destaque, selo oficial e barra de progresso de quórum."
 
+## Clarifications
+
+### Session 2026-11-22
+
+- Q: Como o sistema deve determinar o total de moradores do bairro para servir de divisor no cálculo do quórum de 60%? → A: Opção A (Cidadãos Cadastrados no Bairro): O divisor é obtido dinamicamente pela contagem de munícipes cadastrados na plataforma com endereço vinculado ao bairro do relato (`User` com `address.bairro`). Se o bairro possuir menos de 3 moradores cadastrados, o quórum exige no mínimo 3 votos favoráveis locais como piso de consenso participativo.
+- Q: Como a seção de "Demandas Prioritárias da Comunidade" deve ser apresentada na página inicial (Home/Landing)? → A: Opção A (Vitrine em Grid/Carrossel Top 6): A seção na página principal (`Landing.vue`) exibe até 6 relatos prioritários em destaque (ordenados pelo maior percentual de quórum e data de promoção recente), renderizados com selo comemorativo de 60%+, barra de progresso e botão de ação direcionando para o feed comunitário.
+- Q: Quando uma demanda comunitária que atingiu o quórum de 60% for marcada como "Resolvida", ela deve continuar visível na vitrine da Home? → A: Opção A (Abertas com Aba de Conquistas): A vitrine da Home exibe prioritariamente demandas prioritárias abertas, disponibilizando uma alternância de abas ("Demandas em Aberto" e "Conquistas Atendidas") para demonstrar a efetividade da participação cidadã e o impacto do projeto.
+- Q: Como o recálculo do quórum de 60% e a verificação de promoção à página inicial devem ser processados no sistema? → A: Opção A (Síncrono em Tempo Real): O cálculo do percentual de quórum e a verificação do gatilho de promoção ou despromoção são executados de maneira síncrona dentro da transação atômica no `CommunityReportVoteService`, garantindo atualização imediata nos cards e resposta da API sem latência de fila.
+- Q: Como o progresso rumo ao quórum de 60% deve ser apresentado visualmente nos cards de relato da comunidade? → A: Opção A (Barra de Progresso com Contagem Restante): No corpo dos cards de relato (`ReportCard.vue`) e na visualização detalhada (`Show.vue`), é exibida uma barra de progresso visual fluida (`QuorumProgressBar.vue`) acompanhada de texto descritivo informando o percentual de quórum atingido e a quantidade exata de apoios locais restantes ("Ex: 40% de 60% alcançados • Faltam 2 apoios do bairro"), que se transforma em selo verde comemorativo com badge oficial quando a meta de 60% é alcançada.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cálculo Dinâmico do Quórum e Promoção Automática (Priority: P1) 🎯 MVP

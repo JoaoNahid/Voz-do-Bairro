@@ -31,5 +31,10 @@
 
 ## Notes
 
-- Especificação pronta e consistente com a Constituição do Projeto e com o escopo do RF05 do README.
-- Próximos passos recomendados: `/speckit-clarify` ou `/speckit-plan`.
+- Especificação 100% clarificada e validada:
+  - 5/5 decisões críticas integradas na seção Clarifications e refletidas nos requisitos funcionais e entidades.
+  - Base de cálculo: moradores cadastrados no bairro com piso de 3 votos.
+  - Vitrine da Home: Top 6 demandas prioritárias com abas para abertas e conquistas atendidas.
+  - Recálculo atômico e síncrono em tempo real no serviço de votação.
+  - Barra de progresso visual nos cards e detalhes informando votos restantes.
+- Pronta para avançar para `/speckit-plan`.
