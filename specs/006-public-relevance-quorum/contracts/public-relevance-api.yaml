@@ -1,0 +1,96 @@
+openapi: 3.0.3
+info:
+  title: Voz do Bairro - Public Relevance & Quorum API
+  description: Endpoints para consulta de demandas prioritárias promovidas e métricas de quórum (RF05).
+  version: 1.0.0
+paths:
+  /api/reports/priority:
+    get:
+      summary: Listar demandas prioritárias promovidas pelo quórum de 60%
+      description: |
+        Retorna a lista pública de relatos comunitários que alcançaram relevância pública (mais de 60% de quórum no bairro).
+        Permite filtrar por status ('aberto' para urgências ativas ou 'resolvido' para conquistas atendidas).
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [aberto, resolvido]
+            default: aberto
+          description: Filtra por ocorrências abertas ou ocorrências já resolvidas
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 6
+            maximum: 12
+          description: Quantidade máxima de relatos a retornar
+      responses:
+        '200':
+          description: Lista de demandas prioritárias retornada com sucesso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PriorityReportItem'
+components:
+  schemas:
+    PriorityReportItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        title:
+          type: string
+          example: Pavimentação da Rua das Palmeiras
+        description:
+          type: string
+          example: Erosão acentuada impedindo tráfego de pedestres e veículos.
+        category:
+          type: string
+          example: ods_09
+        status:
+          type: string
+          example: aberto
+        is_promoted:
+          type: boolean
+          example: true
+        promoted_at:
+          type: string
+          format: date-time
+          example: '2026-11-22T20:30:00Z'
+        quorum_percentage:
+          type: number
+          format: float
+          example: 66.7
+        local_score:
+          type: integer
+          example: 6
+        local_upvotes_count:
+          type: integer
+          example: 7
+        local_downvotes_count:
+          type: integer
+          example: 1
+        bairro_residents_count:
+          type: integer
+          example: 10
+        address:
+          type: object
+          properties:
+            bairro:
+              type: string
+              example: Recanto dos Fernandes
+            cidade:
+              type: string
+              example: Pouso Alegre
+            uf:
+              type: string
+              example: MG

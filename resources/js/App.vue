@@ -11,6 +11,8 @@ import AuthDialog from '@/components/presentation/AuthDialog.vue';
 import ProfileDialog from '@/components/presentation/ProfileDialog.vue';
 import VoteConfirmDialog from '@/components/presentation/VoteConfirmDialog.vue';
 import FullReportDialog from '@/components/presentation/FullReportDialog.vue';
+import PriorityReportsSection from '@/Components/Reports/PriorityReportsSection.vue';
+import ShowReportDialog from '@/Pages/Reports/Show.vue';
 import ReportsIndex from '@/Pages/Reports/Index.vue';
 import { Toaster, useToast } from '@/components/ui/toast';
 
@@ -25,6 +27,15 @@ onMounted(async () => {
 
 // Interactive Reports State
 const reports = ref<Report[]>([...initialReports]);
+
+// Priority Report Details Dialog State (RF05)
+const isPriorityShowOpen = ref(false);
+const selectedPriorityReport = ref<any>(null);
+
+function handlePriorityViewDetails(rep: any) {
+  selectedPriorityReport.value = rep;
+  isPriorityShowOpen.value = true;
+}
 
 // Modal States
 const isAuthModalOpen = ref(false);
@@ -179,6 +190,12 @@ function handleFullReportSubmit(newReport: Report) {
         @report-click="handleReportClick"
       />
 
+      <!-- Priority Reports Showcase (RF05: Relevância Pública & Quórum 60%) -->
+      <PriorityReportsSection
+        @explore-feed="handleExploreClick"
+        @view-details="handlePriorityViewDetails"
+      />
+
       <!-- Trending Reports Carousel (US2) -->
       <ReportsCarouselSection
         :reports="reports"
@@ -227,6 +244,15 @@ function handleFullReportSubmit(newReport: Report) {
       :initial-data="draftReportData"
       @update:open="(val) => (isFullReportModalOpen = val)"
       @submit="handleFullReportSubmit"
+    />
+
+    <!-- Priority Report Details Dialog (RF05) -->
+    <ShowReportDialog
+      :open="isPriorityShowOpen"
+      :report="selectedPriorityReport"
+      :current-user-id="currentUser?.id"
+      @update:open="(val) => (isPriorityShowOpen = val)"
+      @require-auth="handleOpenLogin"
     />
 
     <!-- Global Toast Container -->

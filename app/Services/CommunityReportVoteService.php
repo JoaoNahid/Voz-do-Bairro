@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Address;
 use App\Models\CommunityReport;
 use App\Models\CommunityReportVote;
 use App\Models\CommunityReportVoteHistory;
@@ -27,6 +28,7 @@ class CommunityReportVoteService
         return DB::transaction(function () use ($report, $user, $type, $ipAddress, $userAgent) {
             /** @var CommunityReport $lockedReport */
             $lockedReport = CommunityReport::where('id', $report->id)
+                ->with('address')
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -160,6 +162,7 @@ class CommunityReportVoteService
         return DB::transaction(function () use ($report, $user, $ipAddress, $userAgent) {
             /** @var CommunityReport $lockedReport */
             $lockedReport = CommunityReport::where('id', $report->id)
+                ->with('address')
                 ->lockForUpdate()
                 ->firstOrFail();
 
@@ -241,6 +244,28 @@ class CommunityReportVoteService
         $report->votes_count = $report->upvotes_count;
         $report->score = (int) $report->upvotes_count - (int) $report->downvotes_count;
         $report->local_score = (int) $report->local_upvotes_count - (int) $report->local_downvotes_count;
+
+        $bairro = $report->address?->bairro;
+        $totalResidents = $bairro ? $this->getNeighborhoodResidentCount($bairro) : 0;
+
+        if ($totalResidents > 0) {
+            $rawQuorum = ($report->local_score / $totalResidents) * 100;
+            $report->quorum_percentage = round(max(0.0, min(100.0, $rawQuorum)), 1);
+        } else {
+            $report->quorum_percentage = 0.0;
+        }
+
+        // Promoção automática: quórum >= 60.0% e piso mínimo de 3 votos favoráveis locais
+        if ($report->quorum_percentage >= 60.0 && $report->local_upvotes_count >= 3) {
+            $report->is_promoted = true;
+            if (! $report->promoted_at) {
+                $report->promoted_at = now();
+            }
+        } else {
+            $report->is_promoted = false;
+            $report->promoted_at = null;
+        }
+
         $report->save();
     }
 
@@ -257,5 +282,20 @@ class CommunityReportVoteService
         }
 
         return trim(mb_strtolower($reportBairro)) === trim(mb_strtolower($userBairro));
+    }
+
+    /**
+     * Get total registered residents in a given neighborhood.
+     */
+    public function getNeighborhoodResidentCount(string $bairro): int
+    {
+        $normalizedBairro = trim(mb_strtolower($bairro));
+        if ($normalizedBairro === '') {
+            return 0;
+        }
+
+        return Address::where('addressable_type', User::class)
+            ->whereRaw('LOWER(TRIM(bairro)) = ?', [$normalizedBairro])
+            ->count();
     }
 }

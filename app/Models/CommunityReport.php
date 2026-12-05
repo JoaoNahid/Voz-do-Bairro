@@ -33,6 +33,18 @@ class CommunityReport extends Model
         'local_upvotes_count',
         'local_downvotes_count',
         'local_score',
+        'is_promoted',
+        'promoted_at',
+        'quorum_percentage',
+    ];
+
+    /**
+     * The accessors to append to the model's array form.
+     *
+     * @var array<int, string>
+     */
+    protected $appends = [
+        'bairro_residents_count',
     ];
 
     /**
@@ -48,6 +60,9 @@ class CommunityReport extends Model
         'local_upvotes_count' => 'integer',
         'local_downvotes_count' => 'integer',
         'local_score' => 'integer',
+        'is_promoted' => 'boolean',
+        'promoted_at' => 'datetime',
+        'quorum_percentage' => 'float',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -121,5 +136,28 @@ class CommunityReport extends Model
             $q->where('title', 'like', $term)
                 ->orWhere('description', 'like', $term);
         });
+    }
+
+    /**
+     * Scope query by promoted status.
+     */
+    public function scopePromoted(Builder $query): Builder
+    {
+        return $query->where('is_promoted', true);
+    }
+
+    /**
+     * Total registered residents in the report's neighborhood.
+     */
+    public function getBairroResidentsCountAttribute(): int
+    {
+        $bairro = $this->relationLoaded('address') ? $this->address?->bairro : null;
+        if (! $bairro) {
+            return 0;
+        }
+
+        return \App\Models\Address::where('addressable_type', \App\Models\User::class)
+            ->whereRaw('LOWER(TRIM(bairro)) = ?', [mb_strtolower(trim($bairro))])
+            ->count();
     }
 }
